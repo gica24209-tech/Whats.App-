@@ -161,3 +161,154 @@ const styles = StyleSheet.create({
     fontWeight: "bold"
   }
 });
+
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+  StyleSheet
+} from "react-native";
+import { supabase } from "./lib/supabase";
+
+export default function App() {
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+
+  async function sendCode() {
+    setLoading(true);
+
+    const { error } = await supabase.auth.signInWithOtp({
+      phone
+    });
+
+    setLoading(false);
+
+    if (error) {
+      Alert.alert("Eroare", error.message);
+      return;
+    }
+
+    setStep(2);
+  }
+
+  async function verifyCode() {
+    setLoading(true);
+
+    const { error } = await supabase.auth.verifyOtp({
+      phone,
+      token: otp,
+      type: "sms"
+    });
+
+    setLoading(false);
+
+    if (error) {
+      Alert.alert("Cod invalid", error.message);
+      return;
+    }
+
+    Alert.alert("Whats.App Gold", "Contul a fost creat!");
+  }
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.logo}>Whats.App</Text>
+      <Text style={styles.gold}>GOLD EDITION</Text>
+
+      {step === 1 ? (
+        <>
+          <Text style={styles.title}>Bine ai venit!</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="+407xxxxxxxx"
+            placeholderTextColor="#B9A36B"
+            keyboardType="phone-pad"
+            value={phone}
+            onChangeText={setPhone}
+          />
+
+          <TouchableOpacity
+            style={styles.button}
+            disabled={loading || !phone.trim()}
+            onPress={sendCode}
+          >
+            <Text style={styles.buttonText}>
+              {loading ? "Se trimite..." : "Trimite cod SMS"}
+            </Text>
+          </TouchableOpacity>
+        </>
+      ) : (
+        <>
+          <Text style={styles.title}>Confirmă numărul</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Cod SMS"
+            placeholderTextColor="#B9A36B"
+            keyboardType="number-pad"
+            value={otp}
+            onChangeText={setOtp}
+          />
+
+          <TouchableOpacity
+            style={styles.button}
+            disabled={loading || otp.length === 0}
+            onPress={verifyCode}
+          >
+            <Text style={styles.buttonText}>
+              {loading ? "Se verifică..." : "Confirmă codul"}
+            </Text>
+          </TouchableOpacity>
+        </>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#11100D",
+    justifyContent: "center",
+    padding: 25
+  },
+  logo: {
+    color: "#D4AF37",
+    fontSize: 36,
+    fontWeight: "bold",
+    textAlign: "center"
+  },
+  gold: {
+    color: "#D4AF37",
+    textAlign: "center",
+    letterSpacing: 4,
+    marginBottom: 45
+  },
+  title: {
+    color: "#FFFFFF",
+    fontSize: 23,
+    marginBottom: 20,
+    textAlign: "center"
+  },
+  input: {
+    backgroundColor: "#29251B",
+    color: "#FFFFFF",
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 20
+  },
+  button: {
+    backgroundColor: "#D4AF37",
+    padding: 17,
+    borderRadius: 12
+  },
+  buttonText: {
+    color: "#11100D",
+    textAlign: "center",
+    fontWeight: "bold"
+  }
+});
